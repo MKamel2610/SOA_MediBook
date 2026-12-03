@@ -1,1 +1,105 @@
 # SOA_MediBook
+
+## Database setup
+
+MediBook uses MySQL 8.0 and plain SQL with `mysql-connector-python`. The database is `clinic_system`.
+
+| Service | Local port | Tables |
+| --- | --- | --- |
+| Doctor & Schedule | 5002 | `doctors`, `slots` |
+| Patient | 5004 | `patients` |
+| Appointment | 5001 | `appointments` |
+| Billing | 5003 | `insurance_plans`, `invoices` |
+| Notification | 5005 | `notification_log` |
+
+Each service queries its own tables and gets data owned by other services through their APIs. The only foreign key is from `slots.doctor_id` to `doctors.doctor_id`.
+
+### Start MySQL with Docker Compose
+
+Start Docker Desktop or your Docker engine with the Compose plugin. From the repository root, run:
+
+```sh
+python3 database/setup_local.py
+```
+
+Use `python` on Windows if that's how you run Python 3. The setup command creates a local `.env` with generated passwords if the file is missing and waits for MySQL to be ready. An existing `.env` must contain values for `DB_PASSWORD` and `MYSQL_ROOT_PASSWORD`.
+
+The first start creates the schema, loads the sample data, and limits `clinic_user` to `SELECT`, `INSERT`, and `UPDATE` on `clinic_system`. MySQL listens on `127.0.0.1:3306` by default. Set `DB_PORT` in `.env` if port 3306 is already in use. The named volume keeps the database between starts. Changes to the initialization scripts or passwords in `.env` apply automatically only when MySQL initializes a fresh volume. Use `docker compose stop mysql` to stop the database between sessions.
+
+### Use an existing MySQL 8.0 server
+
+Copy `.env.example` to `.env` and set `DB_PASSWORD` to the password you will assign to `clinic_user`. Run the SQL scripts as an administrative MySQL user, in this order:
+
+```sh
+mysql -u root -p < database/schema.sql
+mysql -u root -p < database/sample_data.sql
+mysql -u root -p
+```
+
+At the MySQL prompt, create the service account. Replace the placeholder with the same value as `DB_PASSWORD` in your `.env`.
+
+```sql
+CREATE USER 'clinic_user'@'localhost' IDENTIFIED BY 'REPLACE_WITH_DB_PASSWORD';
+GRANT SELECT, INSERT, UPDATE ON `clinic\_system`.* TO 'clinic_user'@'localhost';
+```
+
+### Connect the Flask services
+
+Use `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in each service's connection config. From the repository root, export the settings in every shell where you start a service:
+
+```sh
+set -a
+. ./.env
+set +a
+```
+
+In PowerShell, load the generated `.env` with:
+
+```powershell
+Get-Content .env | Where-Object { $_ -match '^[A-Z_]+=' } | ForEach-Object {
+    $key, $value = $_ -split '=', 2
+    Set-Item -Path "Env:$key" -Value $value
+}
+```
+
+With a Python virtual environment active, Billing is a quick check that the service can read the seeded database:
+
+```sh
+python3 -m pip install -r services/billing/requirements.txt
+python3 services/billing/app.py
+# In another terminal:
+curl -fsS http://localhost:5003/api/billing/plans/GOLD
+```
+
+### Verify the sample data
+
+On a fresh database, expect 7 tables, 5 doctors, 20 available slots on December 27–28, 2026, and 3 insurance plans. With Docker, open the MySQL prompt using the client inside the container:
+
+```sh
+docker compose exec mysql mysql --protocol=TCP -h 127.0.0.1 -u clinic_user -p clinic_system
+```
+
+For a native MySQL install, connect with the local client:
+
+```sh
+mysql --protocol=TCP -h 127.0.0.1 -P "${DB_PORT:-3306}" -u clinic_user -p clinic_system
+```
+
+Enter `DB_PASSWORD` from `.env` at the password prompt.
+
+```sql
+SHOW TABLES;
+SHOW GRANTS;
+SELECT COUNT(*) AS doctors FROM doctors;
+SELECT slot_date, COUNT(*) AS available_slots
+FROM slots WHERE status = 'AVAILABLE' GROUP BY slot_date ORDER BY slot_date;
+SELECT plan_code, coverage_percent, max_coverage FROM insurance_plans ORDER BY plan_code;
+```
+
+Once Billing on port 5003 and Patient on port 5004 are running, create the demo patients through the registration API so the Patient Service hashes their passwords:
+
+```sh
+python3 database/register_demo_patients.py
+```
+
+The local demo accounts are `medibook.none@example.com` (uninsured), `medibook.basic@example.com` (BASIC), and `medibook.gold@example.com` (GOLD). Each uses the demo password `MediBookDemo11`.
