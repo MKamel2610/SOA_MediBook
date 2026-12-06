@@ -9,7 +9,21 @@ header {
     background: #0b6e75; 
     color: #fff; 
     font-size: 1.3rem; 
-    font-weight: bold; 
+    font-weight: bold;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.header-nav {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 0.95rem;
+    font-weight: normal;
+}
+.header-nav a {
+    color: #fff;
+    text-decoration: underline;
 }
 main { 
     max-width: 800px; 
@@ -52,4 +66,65 @@ a {
     padding: 12px; 
     background: #fdecea; 
     border-left: 4px solid #c0392b; 
+}
+.success {
+    padding: 12px;
+    background: #e8f8f5;
+    border-left: 4px solid #0b6e75;
+    color: #0b4f54;
+}
+.auth-card {
+    max-width: 440px;
+    margin: 32px auto;
+    padding: 24px 28px;
+    background: #fff;
+    border: 1px solid #d9e2ec;
+    border-radius: 8px;
+}
+.auth-card h1 {
+    margin-top: 0;
+}
+.form-group {
+    margin-bottom: 16px;
+}
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+.form-group input,
+.form-group select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    margin-left: 0;
+    border: 1px solid #bcccdc;
+    border-radius: 4px;
+    font-size: 0.95rem;
+}
+.hint {
+    display: block;
+    margin-top: 4px;
+    color: #627d98;
+    font-size: 0.85rem;
+}
+.btn {
+    width: 100%;
+    padding: 10px 14px;
+    margin-left: 0;
+    background: #0b6e75;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.btn:hover {
+    background: #09595f;
+}
+.auth-switch {
+    margin-top: 16px;
+    margin-bottom: 0;
+    text-align: center;
 }

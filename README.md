@@ -103,3 +103,22 @@ python3 database/register_demo_patients.py
 ```
 
 The local demo accounts are `medibook.none@example.com` (uninsured), `medibook.basic@example.com` (BASIC), and `medibook.gold@example.com` (GOLD). Each uses the demo password `MediBookDemo11`.
+
+## WebApp (JSP / Apache Tomcat 10.1.x)
+
+The JSP + Jakarta Servlet frontend lives in `WebApp/` and talks to the Flask services using settings in `WebApp/src/main/resources/config.properties` (team number `11`, clinic name `MediBook-11`).
+
+### Build and deploy
+
+Requires JDK 17+, Apache Maven, and Apache Tomcat 10.1.x (Jakarta Servlet 6.0):
+
+```sh
+mvn -f WebApp/pom.xml clean package
+```
+
+Copy `WebApp/target/medibook.war` into Tomcat's `webapps/` directory and start Tomcat on port `8080`. Then open:
+
+- `http://localhost:8080/medibook/register` — Patient registration
+- `http://localhost:8080/medibook/login` — Patient login
+- `http://localhost:8080/medibook/doctors` — Doctor directory & specialty filter (requires login)
+
