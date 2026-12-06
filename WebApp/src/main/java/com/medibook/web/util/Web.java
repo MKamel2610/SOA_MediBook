@@ -7,16 +7,38 @@ import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
 
-// conatin three function needed in all servlet
-
+// Common helper methods used across servlets and JSP views
 public final class Web {
 
     private Web() {
     }
 
-    public static boolean requireLogin(HttpServletRequest request, HttpServletResponse response) throws IOException {
+    public static Integer currentPatientId(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
-        if (session != null && session.getAttribute("patient_id") != null)  return true;
+        if (session == null) {
+            return null;
+        }
+        Object value = session.getAttribute("patient_id");
+        return value instanceof Integer ? (Integer) value : null;
+    }
+
+    public static String currentPatientName(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session == null) {
+            return null;
+        }
+        Object value = session.getAttribute("patient_name");
+        return value instanceof String ? (String) value : null;
+    }
+
+    public static boolean isLoggedIn(HttpServletRequest request) {
+        return currentPatientId(request) != null;
+    }
+
+    public static boolean requireLogin(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        if (isLoggedIn(request)) {
+            return true;
+        }
         response.sendRedirect(request.getContextPath() + "/login.jsp");
         return false;
     }
