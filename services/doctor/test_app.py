@@ -1,5 +1,5 @@
 import pytest
-from datetime import date, time
+from datetime import date, timedelta
 from unittest.mock import MagicMock, patch
 
 from app import app
@@ -123,7 +123,7 @@ def test_get_existing_slot(client, mock_db):
     "slot_id": 1,
     "doctor_id": 1,
     "slot_date": date(2026, 12, 27),
-    "start_time": time(10, 0),
+    "start_time": timedelta(hours=10),
     "status": "AVAILABLE"
 }
 

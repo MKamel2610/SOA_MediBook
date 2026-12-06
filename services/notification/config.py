@@ -1,9 +1,18 @@
 import os
+from pathlib import Path
+from dotenv import load_dotenv
 
+# Repo root (services/<name>/config.py -> parents[2]).
+# .env.example gives team defaults, .env (your local copy) overrides them.
+ROOT = Path(__file__).resolve().parents[2]
+load_dotenv(ROOT / ".env.example", encoding="utf-8-sig")
+load_dotenv(ROOT / ".env", encoding="utf-8-sig", override=True)
 
 TEAM_NUMBER = 11
 CLINIC_NAME = f"MediBook-{TEAM_NUMBER}"
 
+SERVICE_NAME = "notification"
+HOST = "127.0.0.1"
 PORT = 5005
 
 DB_CONFIG = {
