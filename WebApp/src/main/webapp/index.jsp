@@ -1,5 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" session="false" %>
-<%@ page import="java.util.List, com.medibook.web.model.Doctor, com.medibook.web.config.AppConfig" %>
+<%@ page import="java.util.List, com.medibook.web.model.Doctor, com.medibook.web.config.AppConfig, com.medibook.web.util.Web" %>
 <%@ page import="static com.medibook.web.util.Web.escape" %>
 <%
     if (request.getAttribute("doctors") == null) {
@@ -11,6 +11,7 @@
     @SuppressWarnings("unchecked")
     List<String> specialties = (List<String>) request.getAttribute("specialties");
     String selected = (String) request.getAttribute("selectedSpecialty");
+    String patientName = Web.currentPatientName(request);
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -21,7 +22,15 @@
     <link rel="stylesheet" href="<%= request.getContextPath() %>/css/style.css">
 </head>
 <body>
-<header><%= escape(AppConfig.clinicName()) %></header>
+<header>
+    <span><%= escape(AppConfig.clinicName()) %></span>
+    <% if (patientName != null) { %>
+    <nav class="header-nav">
+        <span class="user-greeting">Hello, <%= escape(patientName) %></span>
+        <a href="<%= request.getContextPath() %>/logout">Logout</a>
+    </nav>
+    <% } %>
+</header>
 <main>
     <h1>Our doctors</h1>
 

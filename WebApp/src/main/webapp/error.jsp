@@ -1,11 +1,12 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" session="false" %>
-<%@ page import="com.medibook.web.config.AppConfig" %>
+<%@ page import="com.medibook.web.config.AppConfig, com.medibook.web.util.Web" %>
 <%@ page import="static com.medibook.web.util.Web.escape" %>
 <%
     String message = (String) request.getAttribute("errorMessage");
     if (message == null) {
         message = "Something went wrong, please try again";
     }
+    boolean loggedIn = Web.isLoggedIn(request);
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -20,7 +21,11 @@
 <main>
     <h1>Sorry</h1>
     <p class="error"><%= escape(message) %></p>
+    <% if (loggedIn) { %>
     <p><a href="<%= request.getContextPath() %>/doctors">Back to doctors</a></p>
+    <% } else { %>
+    <p><a href="<%= request.getContextPath() %>/login">Back to login</a></p>
+    <% } %>
 </main>
 </body>
 </html>

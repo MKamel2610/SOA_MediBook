@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" session="false" %>
 <%@ page import="java.util.List, java.util.Map" %>
-<%@ page import="com.medibook.web.model.Doctor, com.medibook.web.model.Slot, com.medibook.web.config.AppConfig" %>
+<%@ page import="com.medibook.web.model.Doctor, com.medibook.web.model.Slot, com.medibook.web.config.AppConfig, com.medibook.web.util.Web" %>
 <%@ page import="static com.medibook.web.util.Web.escape" %>
 <%
     // Opened directly: the user must pick a doctor first
@@ -11,6 +11,7 @@
     Doctor doctor = (Doctor) request.getAttribute("doctor");
     @SuppressWarnings("unchecked")
     Map<String, List<Slot>> slotsByDate = (Map<String, List<Slot>>) request.getAttribute("slotsByDate");
+    String patientName = Web.currentPatientName(request);
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -21,7 +22,15 @@
     <link rel="stylesheet" href="<%= request.getContextPath() %>/css/style.css">
 </head>
 <body>
-<header><%= escape(AppConfig.clinicName()) %></header>
+<header>
+    <span><%= escape(AppConfig.clinicName()) %></span>
+    <% if (patientName != null) { %>
+    <nav class="header-nav">
+        <span class="user-greeting">Hello, <%= escape(patientName) %></span>
+        <a href="<%= request.getContextPath() %>/logout">Logout</a>
+    </nav>
+    <% } %>
+</header>
 <main>
     <p><a href="<%= request.getContextPath() %>/doctors">&larr; Back to doctors</a></p>
     <h1>Available slots</h1>
