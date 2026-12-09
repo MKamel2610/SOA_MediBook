@@ -50,7 +50,7 @@
         <h2><%= escape(day.getKey()) %></h2>
         <ul class="slots">
             <% for (Slot slot : day.getValue()) { %>
-            <li><%= escape(slot.getStartTime()) %></li>
+            <li><a href="<%= request.getContextPath() %>/quote?doctor_id=<%= doctor.getDoctorId() %>&slot_id=<%= slot.getSlotId() %>"><%= escape(slot.getStartTime()) %></a></li>
             <% } %>
         </ul>
     </section>

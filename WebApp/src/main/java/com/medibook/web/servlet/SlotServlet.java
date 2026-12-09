@@ -57,7 +57,10 @@ public class SlotServlet extends HttpServlet {
             Web.showError(request, response, e.getStatus(), e.getMessage());
         }
     }
-
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        doGet(request, response);
+    }
     /** Returns the number, or -1 if the text is missing or not a number. */
     private static int parsePositiveInt(String text) {
         if (text == null) {

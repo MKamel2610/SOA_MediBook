@@ -1,14 +1,14 @@
-body { 
-    margin: 0; 
-    font-family: system-ui, Arial, sans-serif; 
-    color: #1f2933; 
-    background: #f5f7fa; 
+body {
+    margin: 0;
+    font-family: system-ui, Arial, sans-serif;
+    color: #1f2933;
+    background: #f5f7fa;
 }
-header { 
-    padding: 16px 24px; 
-    background: #0b6e75; 
-    color: #fff; 
-    font-size: 1.3rem; 
+header {
+    padding: 16px 24px;
+    background: #0b6e75;
+    color: #fff;
+    font-size: 1.3rem;
     font-weight: bold;
     display: flex;
     justify-content: space-between;
@@ -25,47 +25,36 @@ header {
     color: #fff;
     text-decoration: underline;
 }
-main { 
-    max-width: 800px; 
-    margin: 24px auto; 
-    padding: 0 16px; 
-    overflow-x: auto; 
+main {
+    max-width: 800px;
+    margin: 24px auto;
+    padding: 0 16px;
+    overflow-x: auto;
 }
-table { 
-    width: 100%; 
-    border-collapse: collapse; 
-    background: #fff; 
-    margin-top: 16px; 
+a {
+    color: #0b6e75;
 }
-th, td { 
-    padding: 10px 12px; 
-    text-align: left; 
-    border-bottom: 1px solid #d9e2ec; 
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    margin-top: 16px;
 }
-select, button { 
-    padding: 6px 10px; 
-    margin-left: 6px; 
+th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #d9e2ec;
 }
-a { 
-    color: #0b6e75; 
+select, button {
+    padding: 6px 10px;
+    margin-left: 6px;
 }
-.slots { 
-    display: flex; 
-    flex-wrap: wrap; 
-    gap: 8px; 
-    padding: 0; 
-    list-style: none; 
-}
-.slots li { 
-    padding: 8px 16px; 
-    background: #fff; 
-    border: 1px solid #0b6e75; 
-    border-radius: 6px; 
-}
-.error { 
-    padding: 12px; 
-    background: #fdecea; 
-    border-left: 4px solid #c0392b; 
+
+/* ===== Messages ===== */
+.error {
+    padding: 12px;
+    background: #fdecea;
+    border-left: 4px solid #c0392b;
 }
 .success {
     padding: 12px;
@@ -73,6 +62,8 @@ a {
     border-left: 4px solid #0b6e75;
     color: #0b4f54;
 }
+
+/* ===== Login and register ===== */
 .auth-card {
     max-width: 440px;
     margin: 32px auto;
@@ -127,4 +118,69 @@ a {
     margin-top: 16px;
     margin-bottom: 0;
     text-align: center;
+}
+
+/* ===== Slots ===== */
+.slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+}
+.slots li {
+    padding: 8px 16px;
+    background: #fff;
+    border: 1px solid #0b6e75;
+    border-radius: 6px;
+}
+.slots li a {
+    display: block;
+    padding: 8px 16px;
+    margin: -8px -16px;
+    text-decoration: none;
+}
+.slots li:hover {
+    background: #0b6e75;
+}
+.slots li:hover a {
+    color: #fff;
+}
+
+/* ===== Booking page ===== */
+table.summary {
+    max-width: 480px;
+    margin-top: 8px;
+}
+table.summary th {
+    width: 55%;
+    font-weight: normal;
+}
+table.summary tr.total th,
+table.summary tr.total td {
+    font-weight: bold;
+    font-size: 1.1rem;
+    border-top: 2px solid #0b6e75;
+}
+.book-form {
+    margin-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 480px;
+}
+.book-form textarea {
+    padding: 8px;
+    font: inherit;
+}
+.book-form button {
+    align-self: flex-start;
+    margin: 0;
+    padding: 10px 20px;
+    background: #0b6e75;
+    color: #fff;
+    border: 0;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
 }

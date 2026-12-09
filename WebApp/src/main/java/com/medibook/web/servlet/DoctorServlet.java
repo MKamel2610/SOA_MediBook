@@ -62,4 +62,8 @@ public class DoctorServlet extends HttpServlet {
             Web.showError(request, response, e.getStatus(), e.getMessage());
         }
     }
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        doGet(request, response);
+    }
 }
