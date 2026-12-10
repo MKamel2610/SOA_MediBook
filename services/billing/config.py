@@ -2,8 +2,6 @@ import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Repo root (services/<name>/config.py -> parents[2]).
-# .env.example gives team defaults, .env (your local copy) overrides them.
 ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env.example", encoding="utf-8-sig")
 load_dotenv(ROOT / ".env", encoding="utf-8-sig", override=True)
@@ -31,6 +29,6 @@ SERVICE_URLS = {
     "notification": "http://localhost:5005",
 }
 
-# Billing rules (depend on the team number)
 BOOKING_FEE = 20 + TEAM_NUMBER
 LOYALTY_THRESHOLD = 3 + (TEAM_NUMBER % 3)
+LOYALTY_DISCOUNT_PERCENT = 10

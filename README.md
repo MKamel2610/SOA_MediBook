@@ -1,6 +1,6 @@
 # SOA_MediBook
 
-MySQL: run database/schema.sql and database/sample_data.sql, then create the user: CREATE USER 'clinic_user'@'localhost' IDENTIFIED BY 'ClinicPass123!'; GRANT SELECT, INSERT, UPDATE ON clinic_system.* TO 'clinic_user'@'localhost';
+MySQL: run database/schema.sql and database/sample_data.sql, then create the user: CREATE USER 'clinic_user'@'localhost' IDENTIFIED BY 'ClinicPass123!'; (or your own password). GRANT SELECT, INSERT, UPDATE ON clinic_system.* TO 'clinic_user'@'localhost';
 
 ## Database setup
 
