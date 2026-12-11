@@ -1,7 +1,10 @@
-from flask import Flask, jsonify 
+from flask import Flask, jsonify
+
 import config
+from booking import booking
 
 app = Flask(__name__)
+app.register_blueprint(booking)
 
 
 def error(code, message, status):
