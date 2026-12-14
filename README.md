@@ -1,5 +1,18 @@
 # SOA_MediBook
 
+## Team 11
+
+Clinic: **MediBook-11** · Booking fee: **31.00 EGP** · Loyalty threshold: **5 completed visits** · Loyalty discount: **10%**
+
+| Member | Name | Student ID | Ownership / Responsibilities |
+| --- | --- | --- | --- |
+| 1 | Abdallah Mohamed Ali | 20220185 | Database setup; Appointment Service: booking flow |
+| 2 | Ziad Elsayed | 20230153 | Billing plans and health endpoints (Phase 1); Notification Service |
+| 3 | yousef hussein | 20231211 | Patient Service; Appointment Service: GET endpoints and shared service client |
+| 4 | Mohamed Kamel | 20230348 | Doctor & Schedule Service; Billing Service; shared config and setup checks |
+| 5 | Abdelrahman Yasser | 20230221 | JSP: initial JSP pages, booking page (`book.jsp`, `QuoteServlet`) |
+| 6 | Adham Mahmoud Ghallab | 20230045 | JSP: auth pages, confirmation flow (`BookServlet`, `confirmation.jsp`), Postman collection |
+
 MySQL: run database/schema.sql and database/sample_data.sql, then create the user: CREATE USER 'clinic_user'@'localhost' IDENTIFIED BY 'ClinicPass123!'; (or your own password). GRANT SELECT, INSERT, UPDATE ON clinic_system.* TO 'clinic_user'@'localhost';
 
 ## Database setup
@@ -123,6 +136,9 @@ Copy `WebApp/target/medibook.war` into Tomcat's `webapps/` directory and start T
 - `http://localhost:8080/medibook/register` — Patient registration
 - `http://localhost:8080/medibook/login` — Patient login
 - `http://localhost:8080/medibook/doctors` — Doctor directory & specialty filter (requires login)
+- `http://localhost:8080/medibook/slots?doctor_id=1` — Available slots for a doctor (requires login)
+- `http://localhost:8080/medibook/quote?doctor_id=1&slot_id=1` — Booking summary and price breakdown
+- **Confirm booking** (`POST /book`) creates the appointment and opens `confirmation.jsp`
 
 ## Postman collection
 

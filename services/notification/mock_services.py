@@ -62,7 +62,7 @@ def billing_app():
 
     @app.route("/api/billing/invoices/<int:i>")
     def get(i):
-        return jsonify({"invoice_id": 1, "appointment_id": i, "total": 135.00})
+        return jsonify({"invoice_id": 1, "appointment_id": i, "total": 139.00})
     return app
 
 

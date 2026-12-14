@@ -122,7 +122,9 @@ def log_messages(appointment_id, patient_id, ntype, email_text, sms_text):
 
 @app.route("/api/notifications/send", methods=["POST"])
 def send_notification():
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return error("VALIDATION_ERROR", "Request body must be a JSON object", 400)
     appointment_id = data.get("appointment_id")
     ntype = data.get("type")
 
