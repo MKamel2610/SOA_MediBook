@@ -124,3 +124,10 @@ Copy `WebApp/target/medibook.war` into Tomcat's `webapps/` directory and start T
 - `http://localhost:8080/medibook/login` — Patient login
 - `http://localhost:8080/medibook/doctors` — Doctor directory & specialty filter (requires login)
 
+## Postman collection
+
+Import `postman/medibook-11.postman_collection.json` into Postman to test all 5 services (health checks, success paths, and `400`/`401`/`404`/`409`/`503` error cases).
+
+> **Note:** `medibook-billing.postman_collection.json` at the repository root is **obsolete** and superseded by `postman/medibook-11.postman_collection.json`.
+
+
