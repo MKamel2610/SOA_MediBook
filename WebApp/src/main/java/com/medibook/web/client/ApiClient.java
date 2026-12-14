@@ -36,9 +36,13 @@ public final class ApiClient {
     }
 
     public static <T> T post(String url, Object body, Type type) throws ApiException {
+        return post(url, body, type, TIMEOUT);
+    }
+
+    public static <T> T post(String url, Object body, Type type, Duration timeout) throws ApiException {
         String json = GSON.toJson(body);
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                .timeout(TIMEOUT)
+                .timeout(timeout)
                 .header("Accept", "application/json")
                 .header("Content-Type", "application/json; charset=UTF-8")
                 .POST(HttpRequest.BodyPublishers.ofString(json, StandardCharsets.UTF_8))
