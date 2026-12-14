@@ -1,7 +1,7 @@
 import time
 import requests
 
-BASE = "http://localhost:5004"
+BASE = "http://127.0.0.1:5004"
 unique = str(int(time.time()))
 passed = 0
 failed = 0

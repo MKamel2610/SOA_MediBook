@@ -7,6 +7,7 @@ import mysql.connector
 import requests
 
 import booking
+import service_client
 from app import app
 
 
@@ -28,7 +29,7 @@ def failure(status, code, message):
 class BookingTests(unittest.TestCase):
     def setUp(self):
         self.client = app.test_client()
-        http = patch.object(booking.requests, "request")
+        http = patch.object(service_client.requests, "request")
         connect = patch.object(booking.mysql.connector, "connect")
         self.http = http.start()
         self.connect = connect.start()

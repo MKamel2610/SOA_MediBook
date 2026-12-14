@@ -3,6 +3,7 @@
 import mysql.connector
 from flask import Blueprint, current_app, request
 
+import config
 from service_client import ServiceError, call_service as _call
 
 booking = Blueprint("booking", __name__)

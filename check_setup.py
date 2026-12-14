@@ -32,7 +32,7 @@ print("\n== Services ==")
 for name, port in [("appointment", 5001), ("doctor", 5002), ("billing", 5003),
                    ("patient", 5004), ("notification", 5005)]:
     try:
-        r = requests.get(f"http://localhost:{port}/health", timeout=2)
+        r = requests.get(f"http://127.0.0.1:{port}/health", timeout=2)
         print("OK  " if r.status_code == 200 else "FAIL", name, port, r.status_code)
     except requests.RequestException:
         print("DOWN", name, port)

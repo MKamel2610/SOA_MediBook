@@ -11,14 +11,14 @@ or:
 Part A needs nothing running (requests.request is mocked).
 
 Part B needs:
-    1. The Appointment Service running on http://localhost:5001
+    1. The Appointment Service running on http://127.0.0.1:5001
        (override with env var APPOINTMENT_URL).
     2. MySQL reachable using the same settings as the service, because the test
        seeds its own temporary rows through the service's own `db.get_connection()`
        and deletes them afterwards. No other service and no booking flow is needed.
 
 Optional env vars for seeding (adjust if your schema differs):
-    APPOINTMENT_URL      default http://localhost:5001
+    APPOINTMENT_URL      default http://127.0.0.1:5001
     TEST_PATIENT_ID      default 900001   (must have no other appointments)
     TEST_DOCTOR_ID       default 1
     TEST_STATUS          default BOOKED   (any value valid for appointments.status)
@@ -211,7 +211,7 @@ class CallServiceTests(unittest.TestCase):
 # Part B - integration tests against the live Appointment Service
 # --------------------------------------------------------------------------- #
 
-BASE_URL = os.environ.get("APPOINTMENT_URL", "http://localhost:5001").rstrip("/")
+BASE_URL = os.environ.get("APPOINTMENT_URL", "http://127.0.0.1:5001").rstrip("/")
 TEST_PATIENT_ID = int(os.environ.get("TEST_PATIENT_ID", "900001"))
 TEST_DOCTOR_ID = int(os.environ.get("TEST_DOCTOR_ID", "1"))
 TEST_STATUS = os.environ.get("TEST_STATUS", "CONFIRMED")

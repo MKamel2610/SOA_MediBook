@@ -22,11 +22,11 @@ DB_CONFIG = {
 }
 
 SERVICE_URLS = {
-    "appointment": "http://localhost:5001",
-    "doctor": "http://localhost:5002",
-    "billing": "http://localhost:5003",
-    "patient": "http://localhost:5004",
-    "notification": "http://localhost:5005",
+    "appointment": "http://127.0.0.1:5001",
+    "doctor": "http://127.0.0.1:5002",
+    "billing": "http://127.0.0.1:5003",
+    "patient": "http://127.0.0.1:5004",
+    "notification": "http://127.0.0.1:5005",
 }
 
 BOOKING_FEE = 20 + TEAM_NUMBER

@@ -5,7 +5,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
-REGISTER_URL = "http://localhost:5004/api/patients/register"
+REGISTER_URL = "http://127.0.0.1:5004/api/patients/register"
 DEMO_PASSWORD = "MediBookDemo11"
 DEMO_PATIENTS = (
     ("MediBook Demo Uninsured", "medibook.none@example.com", "01000000011", None),
