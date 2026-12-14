@@ -1,57 +1,14 @@
 """Coordinate the Appointment Service booking flow."""
 
 import mysql.connector
-import requests
 from flask import Blueprint, current_app, request
 
-import config
-
+from service_client import ServiceError, call_service as _call
 
 booking = Blueprint("booking", __name__)
-REQUEST_TIMEOUT = 3
 BOOKING_IDS = ("patient_id", "doctor_id", "slot_id")
 
-
-class BookingError(Exception):
-    def __init__(self, code, message, status):
-        super().__init__(message)
-        self.code = code
-        self.status = status
-
-
-@booking.errorhandler(BookingError)
-def handle_booking_error(error):
-    return {"error": {"code": error.code, "message": str(error)}}, error.status
-
-
-def _unavailable(service):
-    return BookingError("SERVICE_UNAVAILABLE", f"{service} service is unavailable", 503)
-
-
-def _call(service, path, *, method="GET", payload=None, success=200, errors=(), fields=()):
-    try:
-        response = requests.request(
-            method,
-            config.SERVICE_URLS[service] + path,
-            json=payload,
-            timeout=REQUEST_TIMEOUT,
-        )
-    except requests.RequestException as error:
-        raise _unavailable(service) from error
-
-    if response.status_code not in (success, *errors):
-        raise _unavailable(service)
-    if response.status_code == success and not fields:
-        return
-
-    try:
-        body = response.json()
-        if response.status_code != success:
-            detail = body["error"]
-            raise BookingError(detail["code"], detail["message"], response.status_code)
-        return {field: body[field] for field in fields}
-    except (ValueError, TypeError, KeyError) as error:
-        raise _unavailable(service) from error
+BookingError = ServiceError  # keeps every `raise BookingError(...)` / `except BookingError` below working
 
 
 def _insert_appointment(patient_id, doctor_id, slot_id, reason):

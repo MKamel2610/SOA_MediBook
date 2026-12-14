@@ -2,13 +2,21 @@ from flask import Flask, jsonify
 
 import config
 from booking import booking
+from queries import queries
+from service_client import ServiceError
 
 app = Flask(__name__)
 app.register_blueprint(booking)
+app.register_blueprint(queries)
 
 
 def error(code, message, status):
     return jsonify({"error": {"code": code, "message": message}}), status
+
+
+@app.errorhandler(ServiceError)
+def handle_service_error(e):
+    return error(e.code, str(e), e.status)
 
 
 @app.errorhandler(404)
