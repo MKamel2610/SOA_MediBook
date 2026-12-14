@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "medibook-billing",
+    "name": "medibook-billing [OBSOLETE - use postman/medibook-11.postman_collection.json]",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Billing Service (port 5003). Team 11: booking fee 31.00, loyalty threshold 5 visits, loyalty discount 10%. Set patient_id and doctor_id to rows that exist in your database before running the quote/invoice requests."
+    "description": "OBSOLETE: Superseded by postman/medibook-11.postman_collection.json (kept for reference only). Billing Service (port 5003). Team 11: booking fee 31.00, loyalty threshold 5 visits, loyalty discount 10%. Set patient_id and doctor_id to rows that exist in your database before running the quote/invoice requests."
   },
   "variable": [
     {

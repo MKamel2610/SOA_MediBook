@@ -62,6 +62,15 @@ select, button {
     border-left: 4px solid #0b6e75;
     color: #0b4f54;
 }
+.warning {
+    padding: 12px;
+    background: #fff8e1;
+    border-left: 4px solid #d97706;
+    color: #78350f;
+}
+.actions {
+    margin-top: 24px;
+}
 
 /* ===== Login and register ===== */
 .auth-card {
