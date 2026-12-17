@@ -1,6 +1,7 @@
 import mysql.connector
 from flask import Flask, jsonify, request
 from mysql.connector import Error
+from werkzeug.exceptions import HTTPException
 
 import config
 from service_client import ServiceError, call_service
@@ -40,6 +41,13 @@ def handle_405(e):
     return error("VALIDATION_ERROR", "Method not allowed", 405)
 
 
+@app.errorhandler(HTTPException)
+def handle_http_exception(e):
+    # Any other Flask/werkzeug error (400, 415, ...) still gets the JSON error format.
+    code = "VALIDATION_ERROR" if e.code and e.code < 500 else "INTERNAL_ERROR"
+    return error(code, e.description or "Request failed", e.code or 500)
+
+
 @app.errorhandler(Exception)
 def handle_unexpected(e):
     return error("INTERNAL_ERROR", "Unexpected server error", 500)
@@ -52,13 +60,19 @@ def health():
 
 # ---------- helpers ----------
 
-def fetch(service, path, what):
-    """GET from another service. 404 -> NotFoundError, anything else odd -> 503."""
+def fetch(service, path, what, required=()):
+    """GET from another service. 404 -> NotFoundError, anything else odd -> 503.
+
+    `required` lists the JSON fields we need. A reply without them is treated like
+    a broken service (503) instead of crashing later with a KeyError.
+    """
     status, body = call_service(service, path)
     if status == 404:
         raise NotFoundError(f"{what} not found")
-    if status != 200:
+    if status != 200 or not isinstance(body, dict):
         raise ServiceError(service, f"{service} service rejected the request")
+    if any(field not in body or body[field] is None for field in required):
+        raise ServiceError(service, f"{service} service returned an incomplete reply")
     return body
 
 
@@ -141,15 +155,28 @@ def send_notification():
 
     # 1. Appointment -> patient_id, doctor_id, slot_id
     appointment = fetch(
-        "appointment", f"/api/appointments/{appointment_id}", f"Appointment {appointment_id}"
+        "appointment",
+        f"/api/appointments/{appointment_id}",
+        f"Appointment {appointment_id}",
+        required=("patient_id", "doctor_id", "slot_id"),
     )
     # 2. Patient -> name, email, phone
     patient = fetch(
-        "patient", f"/api/patients/{appointment['patient_id']}", "Patient"
+        "patient",
+        f"/api/patients/{appointment['patient_id']}",
+        "Patient",
+        required=("name", "email", "phone"),
     )
     # 3. Doctor & Schedule twice: doctor (name, room) and slot (date, time)
-    doctor = fetch("doctor", f"/api/doctors/{appointment['doctor_id']}", "Doctor")
-    slot = fetch("doctor", f"/api/slots/{appointment['slot_id']}", "Slot")
+    doctor = fetch(
+        "doctor", f"/api/doctors/{appointment['doctor_id']}", "Doctor", required=("name",)
+    )
+    slot = fetch(
+        "doctor",
+        f"/api/slots/{appointment['slot_id']}",
+        "Slot",
+        required=("slot_date", "start_time"),
+    )
     # 4. CONFIRMED only: Billing -> invoice total
     total = 0.0
     if ntype == "CONFIRMED":
@@ -157,8 +184,12 @@ def send_notification():
             "billing",
             f"/api/billing/invoices/{appointment_id}",
             f"Invoice for appointment {appointment_id}",
+            required=("total",),
         )
-        total = float(invoice["total"])
+        try:
+            total = float(invoice["total"])
+        except (TypeError, ValueError):
+            raise ServiceError("billing", "billing service returned an invalid total")
 
     subject, body, sms = build_messages(
         ntype, appointment_id, patient, doctor, slot, total

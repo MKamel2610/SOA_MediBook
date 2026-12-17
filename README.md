@@ -4,28 +4,28 @@
 
 Clinic: **MediBook-11** · Booking fee: **31.00 EGP** · Loyalty threshold: **5 completed visits** · Loyalty discount: **10%**
 
-| Member | Name | Student ID | Ownership / Responsibilities |
-| --- | --- | --- | --- |
-| 1 | Abdallah Mohamed Ali | 20220185 | Database setup; Appointment Service: booking flow |
-| 2 | Ziad Elsayed | 20230153 | Billing plans and health endpoints (Phase 1); Notification Service |
-| 3 | yousef hussein | 20231211 | Patient Service; Appointment Service: GET endpoints and shared service client |
-| 4 | Mohamed Kamel | 20230348 | Doctor & Schedule Service; Billing Service; shared config and setup checks |
-| 5 | Abdelrahman Yasser | 20230221 | JSP: initial JSP pages, booking page (`book.jsp`, `QuoteServlet`) |
-| 6 | Adham Mahmoud Ghallab | 20230045 | JSP: auth pages, confirmation flow (`BookServlet`, `confirmation.jsp`), Postman collection |
+| Member | Name                  | Student ID | Ownership / Responsibilities                                                               |
+| ------ | --------------------- | ---------- | ------------------------------------------------------------------------------------------ |
+| 1      | Abdallah Mohamed Ali  | 20220185   | Database setup; Appointment Service: booking flow                                          |
+| 2      | Ziad Elsayed          | 20230153   | Billing plans and health endpoints (Phase 1); Notification Service                         |
+| 3      | yousef hussein        | 20231211   | Patient Service; Appointment Service: GET endpoints and shared service client              |
+| 4      | Mohamed Kamel         | 20230348   | Doctor & Schedule Service; Billing Service; shared config and setup checks                 |
+| 5      | Abdelrahman Yasser    | 20230221   | JSP: initial JSP pages, booking page (`book.jsp`, `QuoteServlet`)                          |
+| 6      | Adham Mahmoud Ghallab | 20230045   | JSP: auth pages, confirmation flow (`BookServlet`, `confirmation.jsp`), Postman collection |
 
-MySQL: run database/schema.sql and database/sample_data.sql, then create the user: CREATE USER 'clinic_user'@'localhost' IDENTIFIED BY 'ClinicPass123!'; (or your own password). GRANT SELECT, INSERT, UPDATE ON clinic_system.* TO 'clinic_user'@'localhost';
+MySQL: run database/schema.sql and database/sample_data.sql, then create the user: CREATE USER 'clinic_user'@'localhost' IDENTIFIED BY 'ClinicPass123!'; (or your own password). GRANT SELECT, INSERT, UPDATE ON clinic_system.\* TO 'clinic_user'@'localhost';
 
 ## Database setup
 
 MediBook uses MySQL 8.0 and plain SQL with `mysql-connector-python`. The database is `clinic_system`.
 
-| Service | Local port | Tables |
-| --- | --- | --- |
-| Doctor & Schedule | 5002 | `doctors`, `slots` |
-| Patient | 5004 | `patients` |
-| Appointment | 5001 | `appointments` |
-| Billing | 5003 | `insurance_plans`, `invoices` |
-| Notification | 5005 | `notification_log` |
+| Service           | Local port | Tables                        |
+| ----------------- | ---------- | ----------------------------- |
+| Doctor & Schedule | 5002       | `doctors`, `slots`            |
+| Patient           | 5004       | `patients`                    |
+| Appointment       | 5001       | `appointments`                |
+| Billing           | 5003       | `insurance_plans`, `invoices` |
+| Notification      | 5005       | `notification_log`            |
 
 Each service queries its own tables and gets data owned by other services through their APIs. The only foreign key is from `slots.doctor_id` to `doctors.doctor_id`.
 
@@ -146,4 +146,31 @@ Import `postman/medibook-11.postman_collection.json` into Postman to test all 5 
 
 > **Note:** `medibook-billing.postman_collection.json` at the repository root is **obsolete** and superseded by `postman/medibook-11.postman_collection.json`.
 
+## Notification Service and Reschedule (Member 2: Ziad Elsayed)
 
+### Notification (port 5005)
+
+`POST /api/notifications/send` supports `CONFIRMED`, `CANCELLED`, `COMPLETED` and `RESCHEDULED`. For each send it calls Appointment, Patient and Doctor & Schedule (doctor + slot), plus Billing for `CONFIRMED` only. It then inserts 2 rows in `notification_log` (EMAIL + SMS, one commit) and prints the EMAIL and SMS to the console. Nothing is logged or printed if any step fails.
+
+| Case                                                                      | Result                    |
+| ------------------------------------------------------------------------- | ------------------------- |
+| Bad body / unknown `type`                                                 | 400 `VALIDATION_ERROR`    |
+| Appointment, patient, doctor, slot (or invoice for `CONFIRMED`) not found | 404 `NOT_FOUND`           |
+| Another service down, timed out, answered 5xx or an incomplete reply      | 503 `SERVICE_UNAVAILABLE` |
+| MySQL unavailable                                                         | 503 `SERVICE_UNAVAILABLE` |
+
+Tests: `cd services/notification && python -m pytest test_app.py`
+
+### Reschedule (F2, Appointment Service, port 5001)
+
+`PUT /api/appointments/{id}/reschedule` with `{"new_slot_id": 4}` lives in `services/appointment/reschedule.py` (registered in `app.py`).
+
+1. Validate the body (400), load the appointment (404), require status `CONFIRMED` (409 `INVALID_STATUS`).
+2. Read the new slot (404). It must belong to the same doctor and differ from the current slot (400).
+3. Reserve the new slot first (404, 409 `SLOT_NOT_AVAILABLE`), then release the old slot, then update `appointments.slot_id`.
+4. Send `RESCHEDULED` through the Notification Service. If that fails the reschedule still succeeds and the response says `"notification": "FAILED"`.
+5. The invoice is not touched: same doctor, same fee.
+
+Compensation: if releasing the old slot fails, the new slot is released and the call returns 503. If the database update fails, the old slot is reserved again, the new slot is released and the call returns 503. If Doctor & Schedule is down at any step the answer is a clean 503.
+
+Tests: `cd services/appointment && python -m pytest test_reschedule.py`. Postman: folder `7. Appointment Reschedule (F2)`.
