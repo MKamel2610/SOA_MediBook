@@ -4,10 +4,12 @@ import config
 from booking import booking
 from queries import queries
 from service_client import ServiceError
+from reschedule import reschedule          
 
 app = Flask(__name__)
 app.register_blueprint(booking)
 app.register_blueprint(queries)
+app.register_blueprint(reschedule) 
 
 
 def error(code, message, status):
