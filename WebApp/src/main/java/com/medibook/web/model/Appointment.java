@@ -16,11 +16,16 @@ public class Appointment {
     private String reason;
     private String status;
 
-    // Not part of the appointment JSON: filled in from the Doctor & Schedule Service (transient = Gson skips them)
+    // Optional slot fields: present in GET /api/appointments?doctor_id&date, or filled via setSlot()
+    @SerializedName("slot_date")
+    private String slotDate;
+    @SerializedName("start_time")
+    private String startTime;
+
+    // Not part of the appointment JSON: filled in from Doctor / Patient services (transient = Gson skips them)
     private transient String doctorName;
     private transient String room;
-    private transient String slotDate;
-    private transient String startTime;
+    private transient String patientName;
 
     public int getAppointmentId() {
         return appointmentId;
@@ -65,6 +70,14 @@ public class Appointment {
 
     public String getStartTime() {
         return startTime;
+    }
+
+    public String getPatientName() {
+        return patientName;
+    }
+
+    public void setPatientName(String patientName) {
+        this.patientName = patientName;
     }
 
     public void setDoctor(Doctor doctor) {

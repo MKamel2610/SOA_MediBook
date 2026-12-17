@@ -1,7 +1,8 @@
 {
   "info": {
-    "name": "MediBook Phase 3 - Member 3",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "name": "MediBook Phase 3 - Member 3 [OBSOLETE - merged into postman/medibook-11.postman_collection.json]",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "OBSOLETE: Merged into postman/medibook-11.postman_collection.json (kept for historical reference only)."
   },
   "variable": [
     {

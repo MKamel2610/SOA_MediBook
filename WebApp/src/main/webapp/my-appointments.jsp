@@ -31,6 +31,7 @@
         <span class="user-greeting">Hello, <%= escape(patientName) %></span>
         <a href="<%= ctx %>/doctors">Doctors</a>
         <a href="<%= ctx %>/appointments">My appointments</a>
+        <a href="<%= ctx %>/doctor-dashboard">Doctor dashboard</a>
         <a href="<%= ctx %>/logout">Logout</a>
     </nav>
     <% } %>

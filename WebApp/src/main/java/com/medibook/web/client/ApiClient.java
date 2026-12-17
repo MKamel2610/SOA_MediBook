@@ -27,8 +27,12 @@ public final class ApiClient {
     private static final Gson GSON = new Gson();
 
     public static <T> T get(String url, Type type) throws ApiException {
+        return get(url, type, TIMEOUT);
+    }
+
+    public static <T> T get(String url, Type type, Duration timeout) throws ApiException {
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                .timeout(TIMEOUT)
+                .timeout(timeout)
                 .header("Accept", "application/json")
                 .GET()
                 .build();
