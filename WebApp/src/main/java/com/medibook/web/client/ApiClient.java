@@ -51,11 +51,15 @@ public final class ApiClient {
     }
 
     public static <T> T put(String url, Object body, Type type) throws ApiException {
+        return put(url, body, type, TIMEOUT);
+    }
+
+    public static <T> T put(String url, Object body, Type type, Duration timeout) throws ApiException {
         HttpRequest.BodyPublisher publisher = body == null
                 ? HttpRequest.BodyPublishers.noBody()
                 : HttpRequest.BodyPublishers.ofString(GSON.toJson(body), StandardCharsets.UTF_8);
         HttpRequest.Builder builder = HttpRequest.newBuilder(URI.create(url))
-                .timeout(TIMEOUT)
+                .timeout(timeout)
                 .header("Accept", "application/json")
                 .PUT(publisher);
         if (body != null) {

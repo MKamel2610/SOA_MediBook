@@ -7,6 +7,8 @@
         message = "Something went wrong, please try again";
     }
     boolean loggedIn = Web.isLoggedIn(request);
+    int status = response.getStatus();
+    String title = status == 503 ? "Service unavailable" : "Sorry";
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -19,13 +21,16 @@
 <body>
 <header><%= escape(AppConfig.clinicName()) %></header>
 <main>
-    <h1>Sorry</h1>
+    <h1><%= title %></h1>
     <p class="error"><%= escape(message) %></p>
     <% if (loggedIn) { %>
-    <p><a href="<%= request.getContextPath() %>/doctors">Back to doctors</a></p>
+    <p>
+        <a href="<%= request.getContextPath() %>/appointments">My appointments</a> |
+        <a href="<%= request.getContextPath() %>/doctors">Back to doctors</a>
+    </p>
     <% } else { %>
     <p><a href="<%= request.getContextPath() %>/login">Back to login</a></p>
     <% } %>
 </main>
 </body>
-</html>
+</html>

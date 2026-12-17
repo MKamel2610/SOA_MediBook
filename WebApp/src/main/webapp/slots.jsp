@@ -27,6 +27,7 @@
     <% if (patientName != null) { %>
     <nav class="header-nav">
         <span class="user-greeting">Hello, <%= escape(patientName) %></span>
+        <a href="<%= request.getContextPath() %>/appointments">My appointments</a>
         <a href="<%= request.getContextPath() %>/logout">Logout</a>
     </nav>
     <% } %>
@@ -57,4 +58,4 @@
     <% } %>
 </main>
 </body>
-</html>
+</html>
