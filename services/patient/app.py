@@ -49,6 +49,10 @@ def database_error_response():
     return error_response("SERVICE_UNAVAILABLE", "Database is unavailable", 503)
 
 
+def appointment_unavailable_response():
+    return error_response("SERVICE_UNAVAILABLE", "Appointment Service is unavailable", 503)
+
+
 @app.route("/api/patients/register", methods=["POST"])
 def register_patient():
     data = request.get_json(silent=True)
@@ -184,6 +188,48 @@ def get_patient(patient_id):
     finally:
         if connection is not None and connection.is_connected():
             connection.close()
+
+
+@app.route("/api/patients/<int:patient_id>/appointments", methods=["GET"])
+def get_patient_appointments(patient_id):
+    connection = None
+    try:
+        connection = get_connection()
+        cursor = connection.cursor(dictionary=True)
+
+        cursor.execute(
+            "SELECT patient_id, name, email, phone, insurance_plan_code, completed_visits "
+            "FROM patients WHERE patient_id = %s",
+            (patient_id,),
+        )
+        patient = cursor.fetchone()
+
+    except mysql.connector.Error:
+        return database_error_response()
+    finally:
+        if connection is not None and connection.is_connected():
+            connection.close()
+
+    if patient is None:
+        return error_response("NOT_FOUND", "Patient not found", 404)
+
+    # The database connection is already closed while we wait for the other service
+    try:
+        response = requests.get(
+            config.APPOINTMENT_SERVICE_URL + "/api/appointments",
+            params={"patient_id": patient_id},
+            timeout=3,
+        )
+        if response.status_code != 200:
+            return appointment_unavailable_response()
+        appointments = response.json()
+    except (requests.exceptions.RequestException, ValueError):
+        return appointment_unavailable_response()
+
+    if not isinstance(appointments, list):
+        return appointment_unavailable_response()
+
+    return jsonify({"patient": patient, "appointments": appointments}), 200
 
 
 @app.route("/api/patients/<int:patient_id>/visits", methods=["PUT"])

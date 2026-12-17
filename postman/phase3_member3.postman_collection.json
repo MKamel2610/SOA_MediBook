@@ -1,0 +1,218 @@
+{
+  "info": {
+    "name": "MediBook Phase 3 - Member 3",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "patient_url",
+      "value": "http://127.0.0.1:5004"
+    },
+    {
+      "key": "appointment_url",
+      "value": "http://127.0.0.1:5001"
+    },
+    {
+      "key": "patient_id",
+      "value": "1"
+    },
+    {
+      "key": "doctor_id",
+      "value": "1"
+    },
+    {
+      "key": "date",
+      "value": "2026-12-20"
+    }
+  ],
+  "item": [
+    {
+      "name": "All services running",
+      "item": [
+        {
+          "name": "Patient appointments - 200",
+          "request": {
+            "method": "GET",
+            "url": "{{patient_url}}/api/patients/{{patient_id}}/appointments",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Patient appointments - 404",
+          "request": {
+            "method": "GET",
+            "url": "{{patient_url}}/api/patients/999999/appointments",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"NOT_FOUND\", () => pm.expect(pm.response.json().error.code).to.eql(\"NOT_FOUND\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Doctor dashboard - 200",
+          "request": {
+            "method": "GET",
+            "url": "{{appointment_url}}/api/appointments?doctor_id={{doctor_id}}&date={{date}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard, no params - 400",
+          "request": {
+            "method": "GET",
+            "url": "{{appointment_url}}/api/appointments",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"VALIDATION_ERROR\", () => pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard, missing date - 400",
+          "request": {
+            "method": "GET",
+            "url": "{{appointment_url}}/api/appointments?doctor_id={{doctor_id}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"VALIDATION_ERROR\", () => pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard, bad date - 400",
+          "request": {
+            "method": "GET",
+            "url": "{{appointment_url}}/api/appointments?doctor_id={{doctor_id}}&date=20-12-2026",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"VALIDATION_ERROR\", () => pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard, bad doctor_id - 400",
+          "request": {
+            "method": "GET",
+            "url": "{{appointment_url}}/api/appointments?doctor_id=abc&date={{date}}",
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"VALIDATION_ERROR\", () => pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_ERROR\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "503 - stop the dependency first",
+      "item": [
+        {
+          "name": "Patient appointments - 503",
+          "request": {
+            "method": "GET",
+            "url": "{{patient_url}}/api/patients/{{patient_id}}/appointments",
+            "description": "Stop the Appointment Service (5001) first."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 503\", () => pm.response.to.have.status(503));",
+                  "pm.test(\"SERVICE_UNAVAILABLE\", () => pm.expect(pm.response.json().error.code).to.eql(\"SERVICE_UNAVAILABLE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Doctor dashboard - 503",
+          "request": {
+            "method": "GET",
+            "url": "{{appointment_url}}/api/appointments?doctor_id={{doctor_id}}&date={{date}}",
+            "description": "Stop the Doctor service (5002) first. doctor_id must have at least one appointment, otherwise the result is 200 []."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status 503\", () => pm.response.to.have.status(503));",
+                  "pm.test(\"SERVICE_UNAVAILABLE\", () => pm.expect(pm.response.json().error.code).to.eql(\"SERVICE_UNAVAILABLE\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
