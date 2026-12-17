@@ -4,16 +4,16 @@
 
 Clinic: **MediBook-11** · Booking fee: **31.00 EGP** · Loyalty threshold: **5 completed visits** · Loyalty discount: **10%**
 
-| Member | Name                  | Student ID | Ownership / Responsibilities                                                               |
-| ------ | --------------------- | ---------- | ------------------------------------------------------------------------------------------ |
-| 1      | Abdallah Mohamed Ali  | 20220185   | Database setup; Appointment Service: booking flow                                          |
-| 2      | Ziad Elsayed          | 20230153   | Billing plans and health endpoints (Phase 1); Notification Service                         |
-| 3      | yousef hussein        | 20231211   | Patient Service; Appointment Service: GET endpoints and shared service client              |
-| 4      | Mohamed Kamel         | 20230348   | Doctor & Schedule Service; Billing Service; shared config and setup checks                 |
-| 5      | Abdelrahman Yasser    | 20230221   | JSP: initial JSP pages, booking page (`book.jsp`, `QuoteServlet`)                          |
-| 6      | Adham Mahmoud Ghallab | 20230045   | JSP: auth pages, confirmation flow (`BookServlet`, `confirmation.jsp`), Postman collection |
+| Member | Name                  | Student ID | Ownership / Responsibilities                                                                                                 |
+| ------ | --------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| 1      | Abdallah Mohamed Ali  | 20220185   | Database setup; Appointment Service: booking, cancel, and complete lifecycle flows + compensation                            |
+| 2      | Ziad Elsayed          | 20230153   | Billing plans and health endpoints; Notification Service; Appointment Reschedule (F2) backend & Postman tests                |
+| 3      | yousef hussein        | 20231211   | Patient Service (incl. `/appointments`); Appointment GET endpoints, F1 doctor filter, and shared service client              |
+| 4      | Mohamed Kamel         | 20230348   | Doctor & Schedule Service; Billing Service; shared config and `check_setup.py`                                               |
+| 5      | Abdelrahman Yasser    | 20230221   | JSP: initial pages, booking quote (`book.jsp`, `QuoteServlet`), `my-appointments.jsp`, `CancelServlet`, `RescheduleServlet`  |
+| 6      | Adham Mahmoud Ghallab | 20230045   | JSP: auth (`register`/`login`), `BookServlet`/`confirmation.jsp`, F1 Doctor dashboard (`DoctorDashboardServlet`/`doctor.jsp`), unified Postman collection |
 
-MySQL: run database/schema.sql and database/sample_data.sql, then create the user: CREATE USER 'clinic_user'@'localhost' IDENTIFIED BY 'ClinicPass123!'; (or your own password). GRANT SELECT, INSERT, UPDATE ON clinic_system.\* TO 'clinic_user'@'localhost';
+**Implementation approach:** Official approach (`mysql-connector-python` with parameterized SQL and one database `clinic_system` where each service queries only its own tables).
 
 ## Database setup
 
@@ -139,12 +139,27 @@ Copy `WebApp/target/medibook.war` into Tomcat's `webapps/` directory and start T
 - `http://localhost:8080/medibook/slots?doctor_id=1` — Available slots for a doctor (requires login)
 - `http://localhost:8080/medibook/quote?doctor_id=1&slot_id=1` — Booking summary and price breakdown
 - **Confirm booking** (`POST /book`) creates the appointment and opens `confirmation.jsp`
+- `http://localhost:8080/medibook/appointments` — Patient's appointments (`my-appointments.jsp`) with Cancel and Reschedule (F2)
+- `http://localhost:8080/medibook/doctor-dashboard` — F1 Doctor dashboard (`doctor.jsp`) to view a doctor's daily schedule and mark appointments completed
+
+## Running the full system (live demo checklist)
+
+1. Start MySQL (`python3 database/setup_local.py`).
+2. Start all 5 Flask services in separate terminals (with `.venv` active):
+   - `python3 services/appointment/app.py` (port `5001`)
+   - `python3 services/doctor/app.py` (port `5002`)
+   - `python3 services/billing/app.py` (port `5003`)
+   - `python3 services/patient/app.py` (port `5004`)
+   - `python3 services/notification/app.py` (port `5005`)
+3. Verify DB and all 5 `/health` endpoints: `python3 check_setup.py`.
+4. Seed demo patients (once on a fresh DB): `python3 database/register_demo_patients.py`.
+5. Build `WebApp/target/medibook.war` (`mvn -f WebApp/pom.xml clean package`), deploy to Apache Tomcat 10.1 (`:8080`), and open `http://localhost:8080/medibook/login`.
 
 ## Postman collection
 
-Import `postman/medibook-11.postman_collection.json` into Postman to test all 5 services (health checks, success paths, and `400`/`401`/`404`/`409`/`503` error cases).
+Import `postman/medibook-11.postman_collection.json` into Postman to test all 5 services (health checks, Phase 1–3 endpoints, F1 doctor dashboard, F2 reschedule, and `400`/`401`/`404`/`409`/`503` error cases).
 
-> **Note:** `medibook-billing.postman_collection.json` at the repository root is **obsolete** and superseded by `postman/medibook-11.postman_collection.json`.
+> **Note:** `medibook-billing.postman_collection.json` at the repo root and `postman/phase3_member3.postman_collection.json` are **obsolete** and superseded by `postman/medibook-11.postman_collection.json`.
 
 ## Notification Service and Reschedule (Member 2: Ziad Elsayed)
 
