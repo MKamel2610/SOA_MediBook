@@ -26,6 +26,7 @@
     <% if (loggedIn) { %>
     <p>
         <a href="<%= request.getContextPath() %>/appointments">My appointments</a> |
+        <a href="<%= request.getContextPath() %>/doctor-dashboard">Doctor dashboard</a> |
         <a href="<%= request.getContextPath() %>/doctors">Back to doctors</a>
     </p>
     <% } else { %>
