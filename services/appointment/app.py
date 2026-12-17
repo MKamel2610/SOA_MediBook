@@ -2,14 +2,16 @@ from flask import Flask, jsonify
 
 import config
 from booking import booking
+from lifecycle import lifecycle
 from queries import queries
+from reschedule import reschedule
 from service_client import ServiceError
-from reschedule import reschedule          
 
 app = Flask(__name__)
 app.register_blueprint(booking)
+app.register_blueprint(lifecycle)
 app.register_blueprint(queries)
-app.register_blueprint(reschedule) 
+app.register_blueprint(reschedule)
 
 
 def error(code, message, status):
