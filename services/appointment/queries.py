@@ -15,7 +15,7 @@ COLUMNS = (
 )
 
 
-def _row_to_json(row):
+def serialize_appointment(row):
     row["created_at"] = row["created_at"].isoformat() if row["created_at"] else None
     row["updated_at"] = row["updated_at"].isoformat() if row["updated_at"] else None
     return row
@@ -44,7 +44,7 @@ def get_appointment(appointment_id):
 
     if row is None:
         raise ServiceError("NOT_FOUND", "Appointment not found", 404)
-    return jsonify(_row_to_json(row)), 200
+    return jsonify(serialize_appointment(row)), 200
 
 
 def _positive_int(name):
@@ -84,7 +84,7 @@ def _fetch_appointments(column, value):
         if connection is not None and connection.is_connected():
             connection.close()
 
-    return [_row_to_json(row) for row in rows]
+    return [serialize_appointment(row) for row in rows]
 
 
 def _appointments_on_date(rows, date):
