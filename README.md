@@ -9,7 +9,7 @@ Clinic: **MediBook-11** · Booking fee: **31.00 EGP** · Loyalty threshold: **5 
 | 1      | Abdallah Mohamed Ali  | 20220185   | Database setup; Appointment Service: booking, cancel, and complete lifecycle flows + compensation                            |
 | 2      | Ziad Elsayed          | 20230153   | Billing plans and health endpoints; Notification Service; Appointment Reschedule (F2) backend & Postman tests                |
 | 3      | yousef hussein        | 20231211   | Patient Service (incl. `/appointments`); Appointment GET endpoints, F1 doctor filter, and shared service client              |
-| 4      | Mohamed Kamel         | 20230348   | Doctor & Schedule Service; Billing Service; shared config and `check_setup.py`                                               |
+| 4      | Mohamed Kamel         | 20230348   | Doctor & Schedule Service; Billing Service; shared config and `check_setup.py`; Phase 3 service-down/compensation verification |
 | 5      | Abdelrahman Yasser    | 20230221   | JSP: initial pages, booking quote (`book.jsp`, `QuoteServlet`), `my-appointments.jsp`, `CancelServlet`, `RescheduleServlet`  |
 | 6      | Adham Mahmoud Ghallab | 20230045   | JSP: auth (`register`/`login`), `BookServlet`/`confirmation.jsp`, F1 Doctor dashboard (`DoctorDashboardServlet`/`doctor.jsp`), unified Postman collection |
 
@@ -29,75 +29,31 @@ MediBook uses MySQL 8.0 and plain SQL with `mysql-connector-python`. The databas
 
 Each service queries its own tables and gets data owned by other services through their APIs. The only foreign key is from `slots.doctor_id` to `doctors.doctor_id`.
 
-### Start MySQL with Docker Compose
+### Create the database and service user
 
-Start Docker Desktop or your Docker engine with the Compose plugin. From the repository root, run:
-
-```sh
-python3 database/setup_local.py
-```
-
-Use `python` on Windows if that's how you run Python 3. The setup command creates a local `.env` with generated passwords if the file is missing and waits for MySQL to be ready. An existing `.env` must contain values for `DB_PASSWORD` and `MYSQL_ROOT_PASSWORD`.
-
-The first start creates the schema, loads the sample data, and limits `clinic_user` to `SELECT`, `INSERT`, and `UPDATE` on `clinic_system`. MySQL listens on `127.0.0.1:3306` by default. Set `DB_PORT` in `.env` if port 3306 is already in use. The named volume keeps the database between starts. Changes to the initialization scripts or passwords in `.env` apply automatically only when MySQL initializes a fresh volume. Use `docker compose stop mysql` to stop the database between sessions.
-
-### Use an existing MySQL 8.0 server
-
-Copy `.env.example` to `.env` and set `DB_PASSWORD` to the password you will assign to `clinic_user`. Run the SQL scripts as an administrative MySQL user, in this order:
+1. Copy `.env.example` to `.env` and set `DB_PASSWORD` to the password you will assign to `clinic_user`.
+2. Run the SQL scripts as an administrative MySQL user, in this order:
 
 ```sh
 mysql -u root -p < database/schema.sql
 mysql -u root -p < database/sample_data.sql
-mysql -u root -p
 ```
 
-At the MySQL prompt, create the service account. Replace the placeholder with the same value as `DB_PASSWORD` in your `.env`.
+3. At the MySQL prompt, create the limited service account:
 
 ```sql
-CREATE USER 'clinic_user'@'localhost' IDENTIFIED BY 'REPLACE_WITH_DB_PASSWORD';
-GRANT SELECT, INSERT, UPDATE ON `clinic\_system`.* TO 'clinic_user'@'localhost';
+CREATE USER 'clinic_user'@'127.0.0.1' IDENTIFIED BY 'REPLACE_WITH_DB_PASSWORD';
+GRANT SELECT, INSERT, UPDATE ON `clinic\_system`.* TO 'clinic_user'@'127.0.0.1';
 ```
 
-### Connect the Flask services
-
-Use `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` in each service's connection config. From the repository root, export the settings in every shell where you start a service:
-
-```sh
-set -a
-. ./.env
-set +a
-```
-
-In PowerShell, load the generated `.env` with:
-
-```powershell
-Get-Content .env | Where-Object { $_ -match '^[A-Z_]+=' } | ForEach-Object {
-    $key, $value = $_ -split '=', 2
-    Set-Item -Path "Env:$key" -Value $value
-}
-```
-
-With a Python virtual environment active, Billing is a quick check that the service can read the seeded database:
-
-```sh
-python3 -m pip install -r services/billing/requirements.txt
-python3 services/billing/app.py
-# In another terminal:
-curl -fsS http://localhost:5003/api/billing/plans/GOLD
-```
+All five services load the database settings from the repository-root `.env` automatically (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`).
 
 ### Verify the sample data
 
-On a fresh database, expect 7 tables, 5 doctors, 20 available slots on December 27–28, 2026, and 3 insurance plans. With Docker, open the MySQL prompt using the client inside the container:
+On a fresh database, expect 7 tables, 5 doctors, 20 available slots on December 27–28, 2026, and 3 insurance plans. Connect with the local MySQL client:
 
 ```sh
-docker compose exec mysql mysql --protocol=TCP -h 127.0.0.1 -u clinic_user -p clinic_system
-```
-
-For a native MySQL install, connect with the local client:
-
-```sh
-mysql --protocol=TCP -h 127.0.0.1 -P "${DB_PORT:-3306}" -u clinic_user -p clinic_system
+mysql --protocol=TCP -h 127.0.0.1 -P 3306 -u clinic_user -p clinic_system
 ```
 
 Enter `DB_PASSWORD` from `.env` at the password prompt.
@@ -144,22 +100,20 @@ Copy `WebApp/target/medibook.war` into Tomcat's `webapps/` directory and start T
 
 ## Running the full system (live demo checklist)
 
-1. Start MySQL (`python3 database/setup_local.py`).
-2. Start all 5 Flask services in separate terminals (with `.venv` active):
+1. Ensure your local MySQL 8.0 server is running with the `clinic_system` schema, sample data, and `clinic_user` account configured.
+2. Start all 5 Flask services in separate terminals (with the project Python environment active; dependencies are in each service's `requirements.txt`):
    - `python3 services/appointment/app.py` (port `5001`)
    - `python3 services/doctor/app.py` (port `5002`)
    - `python3 services/billing/app.py` (port `5003`)
    - `python3 services/patient/app.py` (port `5004`)
    - `python3 services/notification/app.py` (port `5005`)
-3. Verify DB and all 5 `/health` endpoints: `python3 check_setup.py`.
+3. Verify the database and all 5 `/health` endpoints: `python3 check_setup.py`.
 4. Seed demo patients (once on a fresh DB): `python3 database/register_demo_patients.py`.
 5. Build `WebApp/target/medibook.war` (`mvn -f WebApp/pom.xml clean package`), deploy to Apache Tomcat 10.1 (`:8080`), and open `http://localhost:8080/medibook/login`.
 
 ## Postman collection
 
 Import `postman/medibook-11.postman_collection.json` into Postman to test all 5 services (health checks, Phase 1–3 endpoints, F1 doctor dashboard, F2 reschedule, and `400`/`401`/`404`/`409`/`503` error cases).
-
-> **Note:** `medibook-billing.postman_collection.json` at the repo root and `postman/phase3_member3.postman_collection.json` are **obsolete** and superseded by `postman/medibook-11.postman_collection.json`.
 
 ## Notification Service and Reschedule (Member 2: Ziad Elsayed)
 
